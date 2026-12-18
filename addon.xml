@@ -3,6 +3,7 @@
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
         <import addon="service.system.docker" optional="true" version="9.80.11.133"/>
+        <import addon="service.system.podman" optional="true" version="12.0.0.0"/>
     </requires>
     <extension point="xbmc.python.pluginsource" library="addon.py">
         <provides>game executable</provides>

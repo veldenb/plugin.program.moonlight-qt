@@ -2,8 +2,9 @@
 
 set -e
 
-# Kodi only picks up the PATH of the Docker add-on after a restart, add it so building works right after installing Docker
+# Kodi only picks up the PATH of the container engine add-ons after a restart, add them so building works right after installing one of them
 export PATH="$PATH:/storage/.kodi/addons/service.system.docker/bin"
+export PATH="$PATH:/storage/.kodi/addons/service.system.podman/bin"
 
 # Figure out which build is needed based on LibreELEC platform data
 if [ "$PLATFORM_ARCH" = "armv7l" ]; then
@@ -35,16 +36,31 @@ else
   echo "Building ${PLATFORM_ARCH} with ${BUILD_FLAVOR} using arch ${BUILD_ARCH}..."
 fi
 
-# Clean up
-docker rm --force moonlight-qt &> /dev/null || true
-docker rmi --force moonlight-qt &> /dev/null || true
+# Prefer Docker, fall back to Podman when Docker is not installed
+if command -v docker > /dev/null 2>&1; then
+  CONTAINER_ENGINE="docker"
+elif command -v podman > /dev/null 2>&1; then
+  CONTAINER_ENGINE="podman"
+else
+  echo "No container engine found, please install the Docker or Podman add-on from the LibreELEC repository"
+  exit 1
+fi
+echo "Using container engine ${CONTAINER_ENGINE}"
 
-# Build
-docker build --pull --file "./Dockerfile.${BUILD_FLAVOR}" --compress --tag moonlight-qt --platform "linux/${BUILD_ARCH}" .
+# Clean up
+"$CONTAINER_ENGINE" rm --force moonlight-qt &> /dev/null || true
+"$CONTAINER_ENGINE" rmi --force moonlight-qt &> /dev/null || true
+
+# Build, --compress (gzip the build context) is a Docker-only option, Podman reads the build context from disk directly
+BUILD_OPTIONS=()
+if [ "$CONTAINER_ENGINE" = "docker" ]; then
+  BUILD_OPTIONS+=(--compress)
+fi
+"$CONTAINER_ENGINE" build --pull --file "./Dockerfile.${BUILD_FLAVOR}" "${BUILD_OPTIONS[@]}" --tag moonlight-qt --platform "linux/${BUILD_ARCH}" .
 
 # Run and get files
 mkdir -p "$LOCAL_PATH"
-docker run --rm --name moonlight-qt --volume "$LOCAL_PATH":/tmp/moonlight-qt moonlight-qt
+"$CONTAINER_ENGINE" run --rm --name moonlight-qt --volume "$LOCAL_PATH":/tmp/moonlight-qt moonlight-qt
 
 # Clean up
-docker rmi --force moonlight-qt &> /dev/null || true
+"$CONTAINER_ENGINE" rmi --force moonlight-qt &> /dev/null || true

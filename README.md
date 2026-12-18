@@ -35,7 +35,7 @@ Raspberry Pi 3 works (limited support up to 1080p). When hardware acceleration i
 ## Instructions:
 ### 1. Install this plugin.
 - Download [plugin.program.moonlight-qt.zip](https://github.com/veldenb/plugin.program.moonlight-qt/releases/latest/) and store it on your Kodi device.
-- In Kodi install Docker from the LibreELEC repository: Add-ons / Install from repository / LibreELEC Add-ons / Services / Docker _**(skip this on Ubuntu and Raspberry Pi OS)**_
+- In Kodi install a container engine from the LibreELEC repository: Add-ons / Install from repository / LibreELEC Add-ons / Services / Docker or Podman _**(skip this on Ubuntu and Raspberry Pi OS; the Podman add-on requires LibreELEC 12 or later)**_
 - Go to Add-ons / Install from zip file
 - Select plugin.program.moonlight-qt.zip
 
@@ -80,10 +80,10 @@ The plugin will update Moonlight and will notify you when it's finished.
 
 ## What magic is happening in the background when installing and updating?
 ### Raspberry 4 on LibreELEC
-Essentially the plugin uses Docker to download Debian Bookworm and install Moonlight by automating the command's given on this page: \
+Essentially the plugin uses Docker (or Podman when Docker is not installed) to download Debian Bookworm and install Moonlight by automating the command's given on this page: \
 https://github.com/moonlight-stream/moonlight-docs/wiki/Installing-Moonlight-Qt-on-Raspberry-Pi-4 \
-When that installation procedure has finished the plugin copies the needed executables and libraries from the Docker container and then destroys the container.
-The plugin can use the copied files to launch Moonlight from Kodi without the extra overhead from Docker. 
+When that installation procedure has finished the plugin copies the needed executables and libraries from the container and then destroys the container.
+The plugin can use the copied files to launch Moonlight from Kodi without the extra overhead of a container engine. 
 
 ### Raspberry 4 on Raspberry Pi OS
 This support is still experimental. The plugin installs Moonlight-qt with APT directly onto the system, Docker is not used in this setup. 
